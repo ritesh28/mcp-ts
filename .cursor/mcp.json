@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "acme-support": {
+      "command": "node",
+      "args": [
+        "/Users/riteshraj/Documents/my-github/mcp-ts/server/dist/index.js"
+      ]
+    }
+  }
+}
