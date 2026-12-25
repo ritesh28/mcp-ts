@@ -36,7 +36,7 @@ const products: Product[] = [
 		title: "Jacket",
 		price: 55.99,
 		weightKg: 0.9,
-		discontinued: false,
+		discontinued: true,
 	},
 ];
 

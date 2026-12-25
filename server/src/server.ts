@@ -1,4 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/server";
+import { registerResources } from "./resources.js";
 import { registerTools } from "./tools.js";
 
 export const createAcmeSupportServer = () => {
@@ -17,6 +18,7 @@ export const createAcmeSupportServer = () => {
 
 	// tools, skills, prompts, resources
 	registerTools(server);
+	registerResources(server);
 
 	return server;
 };
