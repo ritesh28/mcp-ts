@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { registerElicitation } from "./elicitation.js";
+import { registerPrompts } from "./prompts.js";
 import { shippingQuoteStateCodec } from "./request-state.js";
 import { registerResources } from "./resources.js";
 import { registerTools } from "./tools.js";
@@ -23,6 +24,7 @@ export const createAcmeSupportServer = () => {
 	registerTools(server);
 	registerResources(server);
 	registerElicitation(server);
+	registerPrompts(server);
 
 	return server;
 };
