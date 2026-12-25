@@ -44,4 +44,72 @@ export function registerTools(server: McpServer) {
 			};
 		},
 	);
+	server.registerTool(
+		"sync_inventory",
+		{
+			title: "Sync Inventory",
+			description: "Run a multi-step inventory sync and reports progress",
+			inputSchema: z.object({
+				steps: z
+					.number()
+					.int()
+					.min(1)
+					.max(20)
+					.default(5)
+					.describe("how many sync steps to run. default is 5"),
+				delayMs: z
+					.number()
+					.int()
+					.min(0)
+					.max(2000)
+					.default(200)
+					.describe("delay between steps in ms. default is 200"),
+			}),
+			annotations: {
+				readOnlyHint: false,
+				destructiveHint: false,
+				idempotentHint: true,
+			},
+		},
+		async ({ steps, delayMs }, ctx) => {
+			const progressToken = ctx.mcpReq._meta?.progressToken;
+
+			for (let i = 0; i <= steps; i++) {
+				if (ctx.mcpReq.signal.aborted) {
+					console.error("Cancelled");
+					return {
+						content: [
+							{
+								type: "text",
+								text: `Inventory sync cancelled after ${i - 1}/${steps} steps`,
+							},
+						],
+					};
+				}
+
+				await new Promise((resolve) => setTimeout(resolve, delayMs));
+
+				if (progressToken !== undefined) {
+					await ctx.mcpReq.notify({
+						method: "notifications/progress",
+						params: {
+							progressToken,
+							progress: i,
+							total: steps,
+							message: `sync step ${i}/${steps}`,
+						},
+					});
+				}
+			}
+
+			return {
+				content: [
+					{
+						type: "text",
+						text: `Inventory sync completed. Finished ${steps} steps.`,
+					},
+				],
+			};
+		},
+	);
 }
