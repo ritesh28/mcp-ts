@@ -3,6 +3,7 @@ import { registerElicitation } from "./elicitation.js";
 import { registerPrompts } from "./prompts.js";
 import { shippingQuoteStateCodec } from "./request-state.js";
 import { registerResources } from "./resources.js";
+import { paginateToolList } from "./pagination.js";
 import { registerSkills } from "./skills-conditional-load.js";
 import { registerTools } from "./tools.js";
 
@@ -28,6 +29,7 @@ export const createAcmeSupportServer = () => {
 	registerPrompts(server);
 	// registerSkills(server); // load all skills
 	registerSkills(server); // conditional skills
+	paginateToolList(server);
 
 	return server;
 };
