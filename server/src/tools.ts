@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import z from "zod";
-import { getProduct } from "./data.js";
+import { getProduct, productSchema } from "./data.js";
 
 export function registerTools(server: McpServer) {
 	server.registerTool(
@@ -15,6 +15,7 @@ export function registerTools(server: McpServer) {
 					.positive()
 					.describe("product id to fetch. Required."),
 			}),
+			outputSchema: productSchema,
 			annotations: {
 				readOnlyHint: true,
 				destructiveHint: false,
@@ -41,6 +42,7 @@ export function registerTools(server: McpServer) {
 						text: JSON.stringify(product, null, 2),
 					},
 				],
+				structuredContent: product,
 			};
 		},
 	);

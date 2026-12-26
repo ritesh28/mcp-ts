@@ -1,13 +1,17 @@
+import z from "zod";
+
 export type ShippingSpeed = "standard" | "express";
 
-export type Product = {
-	id: number;
-	title: string;
-	price: number;
-	weightKg: number;
-	discontinued: boolean;
-	discontinueJustification?: string;
-};
+export const productSchema = z.object({
+	id: z.number().int().positive(),
+	title: z.string(),
+	price: z.number(),
+	weightKg: z.number(),
+	discontinued: z.boolean(),
+	discontinueJustification: z.string().optional(),
+});
+
+export type Product = z.infer<typeof productSchema>;
 
 export const RETURNS_POLICY = `# Acme Returns Policy
 
