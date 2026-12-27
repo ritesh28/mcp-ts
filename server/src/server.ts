@@ -1,9 +1,9 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { registerElicitation } from "./elicitation.js";
+import { paginateToolList } from "./pagination.js";
 import { registerPrompts } from "./prompts.js";
 import { shippingQuoteStateCodec } from "./request-state.js";
 import { registerResources } from "./resources.js";
-import { paginateToolList } from "./pagination.js";
 import { registerSkills } from "./skills-conditional-load.js";
 import { registerTools } from "./tools.js";
 
@@ -14,6 +14,7 @@ export const createAcmeSupportServer = () => {
 			version: "1.0.0",
 		},
 		{
+			capabilities: { resources: { subscribe: true } },
 			logger: {
 				debug: (...args: unknown[]) => console.error("[debug] ", ...args),
 				warn: (...args: unknown[]) => console.error("[warn ", ...args),
