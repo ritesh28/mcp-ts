@@ -1,7 +1,7 @@
 import {
+	type McpServer,
 	ProtocolError,
 	ProtocolErrorCode,
-	type McpServer,
 } from "@modelcontextprotocol/server";
 
 const TOOLS_PAGE_SIZE = 2;

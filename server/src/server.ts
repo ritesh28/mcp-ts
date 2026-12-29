@@ -5,6 +5,7 @@ import { registerPrompts } from "./prompts.js";
 import { shippingQuoteStateCodec } from "./request-state.js";
 import { registerResources } from "./resources.js";
 import { registerSkills } from "./skills-conditional-load.js";
+import { registerToolNotify } from "./tool-notify.js";
 import { registerTools } from "./tools.js";
 
 export const createAcmeSupportServer = () => {
@@ -25,6 +26,7 @@ export const createAcmeSupportServer = () => {
 
 	// tools, skills, prompts, resources
 	registerTools(server);
+	registerToolNotify(server);
 	registerResources(server);
 	registerElicitation(server);
 	registerPrompts(server);
