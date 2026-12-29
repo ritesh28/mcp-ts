@@ -7,6 +7,7 @@
   "breadcrumbs.enabled": false,
   "editor.formatOnSave": true,
   "editor.codeActionsOnSave": {
+    "source.organizeImports": "never",
     "source.fixAll.biome": "explicit",
     "source.organizeImports.biome": "explicit"
   },
