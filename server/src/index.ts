@@ -1,12 +1,16 @@
-import { createServer } from "node:http";
+import { serve } from "@hono/node-server";
+import { createMcpHonoApp } from "@modelcontextprotocol/hono";
 import {
-	localhostHostValidation,
-	localhostOriginValidation,
-	toNodeHandler,
-} from "@modelcontextprotocol/node";
-import { createMcpHandler } from "@modelcontextprotocol/server";
+	createMcpHandler,
+	oauthMetadataResponse,
+} from "@modelcontextprotocol/server";
+import type { Context } from "hono";
+import { authGate, authMetadataOptions, loadAuthMetadata } from "./auth.js";
 import { createAcmeSupportServer } from "./server.js";
 import { toolNotifyBus } from "./tool-notify.js";
+
+// Load the Keycloak realm metadata and prepare the discovery documents this MCP server will publish.
+const metadataOptions = authMetadataOptions(await loadAuthMetadata());
 
 const handler = createMcpHandler(createAcmeSupportServer, {
 	bus: toolNotifyBus,
@@ -14,26 +18,34 @@ const handler = createMcpHandler(createAcmeSupportServer, {
 		console.error("acme-support MCP server error: ", error.message),
 });
 
-const nodeHandler = toNodeHandler(handler);
-const validateHost = localhostHostValidation();
-const validateOrigin = localhostOriginValidation();
+const app = createMcpHonoApp();
 
-const httpServer = createServer((req, res) => {
-	if (!validateHost(req, res) || !validateOrigin(req, res)) return;
-
-	if (req.url?.split("?")[0] !== "/mcp") {
-		res.writeHead(404).end();
-		return;
-	}
-
-	void nodeHandler(req, res);
+app.all("/mcp", async (c: Context) => {
+	const auth = await authGate(c.req.raw);
+	if (auth instanceof Response) return auth;
+	return handler.fetch(c.req.raw, {
+		authInfo: auth,
+		parsedBody: c.get("parsedBody"),
+	});
 });
 
-httpServer.listen(3100, "127.0.0.1", () => {
-	console.error(
-		"acme-support MCP server listening on http://127.0.0.1:3100/mcp",
-	);
+app.all("*", (c) => {
+	// Serve OAuth discovery documents for well-known paths; anything else is a 404.
+	return oauthMetadataResponse(c.req.raw, metadataOptions) ?? c.notFound();
 });
+
+const httpServer = serve(
+	{
+		fetch: app.fetch,
+		hostname: "127.0.0.1",
+		port: 3100,
+	},
+	() => {
+		console.error(
+			"acme-support MCP server listening on http://127.0.0.1:3100/mcp",
+		);
+	},
+);
 
 process.on("SIGINT", async () => {
 	await handler.close();

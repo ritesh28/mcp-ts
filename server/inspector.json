@@ -1,0 +1,13 @@
+{
+	"mcpServers": {
+		"127.0.0.1:3100": {
+			"type": "http",
+			"url": "http://127.0.0.1:3100/mcp",
+			"oauth": {
+				"scopes": "basic photos",
+				"requestRefreshToken": false,
+				"onInsufficientScope": "throw"
+			}
+		}
+	}
+}

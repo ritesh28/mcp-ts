@@ -7,7 +7,9 @@
 		"build": "tsc",
 		"start": "node dist/index.js",
 		"dev": "tsc && node dist/index.js",
-		"inspector": "npx @modelcontextprotocol/inspector node dist/index.js",
+		"auth": "docker compose -f ../docker-compose.yml up",
+		"inspector:stdio:old": "npx @modelcontextprotocol/inspector node dist/index.js",
+		"inspector": "rm -f \"$HOME/.mcp-inspector/storage/oauth.json\" && npx @modelcontextprotocol/inspector --config inspector.json",
 		"check": "biome check",
 		"check:write": "biome check --write",
 		"format": "biome format --write",
@@ -18,8 +20,10 @@
 	"license": "ISC",
 	"type": "module",
 	"dependencies": {
-		"@modelcontextprotocol/node": "^2.1.2",
-		"@modelcontextprotocol/server": "^2.5.0",
+		"@hono/node-server": "^2.2.0",
+		"@modelcontextprotocol/hono": "^2.0.2",
+		"@modelcontextprotocol/server": "^2.6.0",
+		"hono": "^4.13.28",
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
